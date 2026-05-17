@@ -50,29 +50,21 @@
         const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
         function App() {
-            // State
-            const [entries, setEntries] = useState([]);
-            const [shortcuts, setShortcuts] = useState([]);
+            // State - 改用同步讀取 localStorage，確保重整時暫存資料絕對優先載入，不會被洗掉
+            const [entries, setEntries] = useState(() => {
+                const savedEntries = localStorage.getItem('menu_entries_v1');
+                return savedEntries ? JSON.parse(savedEntries) : [];
+            });
+            const [shortcuts, setShortcuts] = useState(() => {
+                const savedShortcuts = localStorage.getItem('menu_shortcuts_v1');
+                return savedShortcuts ? JSON.parse(savedShortcuts) : DEFAULT_SHORTCUTS;
+            });
             const [currentDate, setCurrentDate] = useState(() => {
                 const today = new Date();
                 return today.toISOString().split('T')[0];
             });
             const [currentItem, setCurrentItem] = useState("");
             const [newShortcut, setNewShortcut] = useState("");
-
-            // Load data from localStorage on mount
-            useEffect(() => {
-                const savedEntries = localStorage.getItem('menu_entries_v1');
-                const savedShortcuts = localStorage.getItem('menu_shortcuts_v1');
-                
-                if (savedEntries) setEntries(JSON.parse(savedEntries));
-                
-                if (savedShortcuts) {
-                    setShortcuts(JSON.parse(savedShortcuts));
-                } else {
-                    setShortcuts(DEFAULT_SHORTCUTS);
-                }
-            }, []);
 
             // Save data to localStorage whenever it changes
             useEffect(() => {
